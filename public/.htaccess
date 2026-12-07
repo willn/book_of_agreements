@@ -1,7 +1,4 @@
-# prevent access to PHP error log
-<Files /home/gocoho/public_html/boa/error_log>
-	Order allow,deny
-	Deny from all
-	Satisfy All
-</Files>
-
+# Prevent access to PHP error logs
+<FilesMatch "error_log$">
+    Require all denied
+</FilesMatch>

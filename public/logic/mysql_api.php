@@ -15,9 +15,7 @@ class MysqlApi {
 	 *
 	 * @param[in] host string The hostname of the database server.
 	 */
-	public function __construct($host='localhost', $database, $user='nobody',
-		$password) {
-
+	public function __construct($host, $database, $user, $password) {
 		$this->host = $host;
 		$this->database = $database;
 		$this->user = $user;
@@ -65,7 +63,7 @@ class MysqlApi {
 	 * Query the database.
 	 *
 	 * @param[in] sql string A SQL command to be executed.
-	 * @return mysql database connection resource.
+	 * @return mysqli_result|bool database connection resource.
 	 */
 	public function query($sql) {
 		if (!($this->link) && (!$this->connect())) {

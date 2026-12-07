@@ -1,5 +1,5 @@
 <div class="minutes">
-<h1 class="minutes_doc">All Minutes</h1>
+<h1 class="minutes_doc">Recent Minutes</h1>
 
 <div class="info">
 <?php
@@ -12,23 +12,21 @@
 	}
 
 	require_once __DIR__ . '/utils.php';
-
-	$sql = 'select minutes.m_id, minutes.cid, minutes.notes, ' .
-		'minutes.date, committees.cmty, committees.parent ' .
-		'from minutes, committees where committees.cid=minutes.cid ';
-
-	if ($sort == 'date') {
-		$sql .= 'order by minutes.date desc, minutes.m_id desc';
-	}
-	elseif ($sort == 'committee') {
-		$sql .= 'order by committees.parent asc, minutes.cid asc, ' .
-			'minutes.cid asc';
-	}
-	else {
-		$sql .= 'order by minutes.cid asc, minutes.date desc';
-	}
-
 	$mysql_api = get_mysql_api();
+
+	$sql_count = <<<EOSQL
+select count(*) as count from minutes, committees where committees.cid=minutes.cid
+EOSQL;
+	$count_array = $mysql_api->get($sql_count);
+
+	$sql = <<<EOSQL
+		SELECT minutes.m_id, minutes.cid, minutes.notes, 
+				minutes.date, committees.cmty, committees.parent 
+			FROM minutes, committees where committees.cid=minutes.cid
+			ORDER by minutes.date desc, minutes.m_id desc
+			LIMIT 25
+EOSQL;
+
 	$All = $mysql_api->get($sql);
 
 	if ( !sizeof( $All ))
@@ -38,10 +36,11 @@
 		if ( sizeof( $All ))
 		{
 			echo <<<EOHTML
+			<p>Total Minutes: {$count_array[0]['count']}</p>
 			<table class="listing">
 			<tr>
-				<th><a href="?id=minutes&sort=committee">Committee</a></th>
-				<th><a href="?id=minutes&sort=date">Date</a></th>
+				<th>Committee</th>
+				<th>Date</th>
 				<th>Special Notes</th>
 			</tr>
 EOHTML;

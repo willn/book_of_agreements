@@ -9,10 +9,10 @@
 
 	if (is_authz_for_minutes()) {
 		if (isset($id) && ($id == 'minutes') && (!isset($num))) {
-			echo '<div class="current_link">All Minutes</div>'."\n";
+			echo '<div class="current_link">Recent Minutes</div>'."\n";
 		}
 		else {
-			echo '<a href="?id=minutes">All Minutes</a>'."\n";
+			echo '<a href="?id=minutes">Recent Minutes</a>'."\n";
 		}
 	}
 ?>

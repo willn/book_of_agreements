@@ -179,7 +179,7 @@ class Search {
 
 	public function createAgrQuery() {
 		$score = '0 AS score';
-		$order = '';
+		$order = 'ORDER BY date ASC';
 
 		if (!empty($this->terms)) {
 			$terms = addslashes($this->terms);
@@ -253,7 +253,7 @@ EOSQL;
 	 */
 	public function createMinsQuery() {
 		$score = '0 AS score';
-		$order = '';
+		$order = 'ORDER BY date ASC';
 
 		$clauses = $this->getDateClauses();
 		if ($this->cmty_num != 0) {

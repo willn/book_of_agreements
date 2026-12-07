@@ -92,7 +92,13 @@ nav {
 	position: absolute;
 	font-size: 14px;
 	padding: 12px;
+
+	position: fixed;
+	top: 0;
 	width: 168px;
+	bottom: 0;
+	left: 0;
+	overflow-y: auto;
 }
 nav .menu {
 	border-radius: 6px;

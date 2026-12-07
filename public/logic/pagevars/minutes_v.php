@@ -11,7 +11,7 @@ if (!is_authenticated() ||
 
 	echo <<<EOHTML
 <h2>User Not Authorized</h2>
-<p>Please return to the <a href="http://gocoho.org/boa/">main page</a>.</p>
+<p>Please return to the <a href="/">main page</a>.</p>
 EOHTML;
 
 	error_log(__FILE__ . ' ' . __LINE__ . " unauthorized user");
