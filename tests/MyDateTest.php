@@ -1,5 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once '../public/constants.php';
 require_once '../public/logic/class_mydate.php';
@@ -20,7 +21,6 @@ class MyDateTest extends TestCase {
 
 	/**
 	 * @dataProvider provideSetDate
-	 */
 	public function testSetDate($input, $expected) {
 		$this->date->setDate($input);
 		$result = $this->date->toString();
@@ -35,10 +35,9 @@ class MyDateTest extends TestCase {
 			['2018-01-03', '2018-01-03'],
 		];
 	}
-
-	/**
-	 * @dataProvider provideGetBefore
 	 */
+
+	#[DataProvider('provideGetBefore')]
 	public function testGetBefore($date, $expected) {
 		$this->date->setDate($date);
 		$result = $this->date->getBefore();
@@ -50,11 +49,11 @@ class MyDateTest extends TestCase {
 		$this->assertEquals($result, $expected, print_r($debug, TRUE));
 	}
 
-	public function provideGetBefore() {
+	public static function provideGetBefore() {
 		return [
 			['2018-01-30', '2018-01-29'],
-			#['2018-02-01', '2018-01-31'],
-			#['2018-01-01', '2017-12-31'],
+			['2018-02-01', '2018-01-31'],
+			['2018-01-01', '2017-12-31'],
 		];
 	}
 }

@@ -1,5 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 set_include_path('../' . PATH_SEPARATOR . '../public/');
 require_once '../public/constants.php';
@@ -26,9 +27,7 @@ class CommitteeTest extends DatabaseTestCase {
 		$this->committee = new Committee(4);
 	}
 
-	/**
-	 * @dataProvider provideGetSelectCommittee
-	 */
+	#[DataProvider('provideGetSelectCommittee')]
 	public function testGetSelectCommittee($expected) {
 		$this->committee->setId(4);
 		$result = $this->committee->getSelectCommittee();
@@ -36,7 +35,7 @@ class CommitteeTest extends DatabaseTestCase {
 			remove_html_whitespace($expected));
 	}
 
-	public function provideGetSelectCommittee() {
+	public static function provideGetSelectCommittee() {
 		$html = <<<EOHTML
 <label><span>Committee:</span><select name="cid" size="1"><option value="14">Great Oak Community</option><option value="1">Buildings</option><option value="3">Common House</option><option value="5">Finance &amp; Legal</option><option value="102">Finance &amp; Legal:Budget</option><option value="102">Finance &amp; Legal: Budget</option><option value="6">Grounds</option><option value="7">Meals</option><option value="8">Membership</option><option value="9">Process</option><option value="108">Process:Infoco</option><option value="108">Process: Infoco</option><option value="10">Steering</option><option value="12">Work</option><option value="13">Workshop</option></select></label>
 EOHTML;

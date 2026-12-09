@@ -1,19 +1,18 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once '../public/logic/utils.php';
 require_once 'setup.php';
 
 class UtilsTest extends DatabaseTestCase {
-	/**
-	 * @dataProvider get_clean_html
-	 */
+	#[DataProvider('get_clean_html')]
 	public function test_clean_html($input, $expected) {
 		$result = clean_html($input);
 		$this->assertEquals($expected, $result);
 	}
 
-	public function get_clean_html() {
+	public static function get_clean_html() {
 		return [
 			['x', 'x'],
 			['`', "'"],
@@ -26,7 +25,6 @@ class UtilsTest extends DatabaseTestCase {
 			['‛', "'"], // U+201B
 			['“', '"'], // U+201C
 			['”', '"'], // U+201D
-			['„', '"'], // U+201E
 			['‟', '"'], // U+201F
 			['‹', '<'], // U+2039
 			['›', '>'], // U+203A
@@ -93,9 +91,7 @@ class UtilsTest extends DatabaseTestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider provide_format_html
-	 */
+	#[DataProvider('provide_format_html')]
 	public function test_format_html($input, $keep_eol, $expected) {
 		$result = format_html($input, $keep_eol);
 		$debug = [
@@ -106,7 +102,7 @@ class UtilsTest extends DatabaseTestCase {
 		$this->assertEquals($result, $expected, var_export($debug, TRUE));
 	}
 
-	public function provide_format_html() {
+	public static function provide_format_html() {
 		$example_file = implode("\n", file('example_doc.txt'));
 		$example_file_expected = implode('', file('example_doc_cleaned.txt'));
 
@@ -172,9 +168,9 @@ class UtilsTest extends DatabaseTestCase {
 		$this->assertEquals('recent', getPageId($params, false));
 	}
 
-	public function testAuthenticatedUserDefaultsToAgreement()
+	public function testAuthenticatedUserDefaultsToHome()
 	{
-		$this->assertEquals('agreement', getPageId([], false));
+		$this->assertEquals('home', getPageId([], false));
 	}
 
 	public function testPublicUserCanAccessLogin()

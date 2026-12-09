@@ -1,14 +1,13 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 set_include_path('../' . PATH_SEPARATOR . '../public/');
 require_once '../public/logic/utils.php';
 require_once '../scripts/search_includes.php';
 
 class MinutesSearchTest extends TestCase {
-	/**
-	 * @dataProvider provide_get_date_parts
-	 */
+	#[DataProvider('provide_get_date_parts')]
 	public function test_get_date_parts($input, $expected) {
 		$result = get_date_parts($input);
 		$debug = [
@@ -19,7 +18,7 @@ class MinutesSearchTest extends TestCase {
 		$this->assertEquals($expected, $result, var_export($debug, TRUE));
 	}
 
-	public function provide_get_date_parts() {
+	public static function provide_get_date_parts() {
 		$year = date('Y');
 		$month = date('n');
 		$day = date('j');

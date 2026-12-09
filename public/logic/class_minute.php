@@ -106,13 +106,13 @@ class Minutes extends BOADoc {
 				$content = format_html($this->content, TRUE);
 
 				$output .= <<<EOHTML
-				<h3>Special Notes:</h3>
+				<h2>Special Notes:</h2>
 				<input type="text" name="notes" value="{$notes}" size="50">
 
-				<h3>Agenda:</h3>
+				<h2>Agenda:</h2>
 				<textarea name="agenda" cols="85" rows="10">{$agenda}</textarea>
 
-				<h3>Minutes:</h3>
+				<h2>Content:</h2>
 				<textarea name="content" cols="85" rows="35">{$content}</textarea>
 EOHTML;
 
@@ -141,34 +141,57 @@ EOHTML;
 				if ( empty( $short ))
 				{ $short = substr( $content, 0, SUB_SUMMARY_LENGTH ) . '...'; }
 
-				$date_string = $this->Date->toString( );
-				$cmty_name = $this->cmty->getName();
+				$date_string = $this->Date->toString();
+				$date_parts = formatDateParts($date_string);
+				$cmty = $this->cmty->getName();
 				$output .= <<<EOHTML
-					<div class="minutes_entry">
-						<div class="entry_title">
-							<a href="?id=minutes&num={$this->id}">Minutes {$cmty_name} {$date_string}</a>
-						</div>
-						<div class="item_topic">
-							<div class="info">{$short}</div>
-						</div>
-					</div>
+<div class="minutes_entry">
+    <div class="entry_date">
+        <div class="year">{$date_parts['year']}</div>
+        <div class="month_day">{$date_parts['month']} {$date_parts['day']}</div>
+    </div>
+
+    <div class="entry_content">
+        <div class="entry_title">
+            <a href="?id=minutes&amp;num={$this->id}">{$cmty} Committee Minutes</a>
+        </div>
+
+        <div class="item_topic">
+            <div class="minutes_summary">
+				{$short}
+            </div>
+        </div>
+    </div>
+</div>
 EOHTML;
 				break;
 
 			case 'document':
-				$output .= '<div class="minutes_entry">' . "\n" .
-					'<h1 class="minutes_doc">' . $this->cmty->getName() .
-					' minutes: ' . $this->Date->toString( ) . "</h1>\n" .
-					'<div class="info">' . $admin_info;
+				$date = $this->Date->toString();
+				$date_parts = formatDateParts($date);
+				$cmty_name = $this->cmty->getName();
 
-				if ( !empty( $notes ))
-				{ $output .= "<h3>Special Notes:</h3>\n$notes\n"; }
-				if ( !empty( $agenda ))
-				{ $output .= "<h3>Agenda:</h3>\n$agenda\n"; }
-				if ( !empty( $content ))
-				{ $output .= "<h3>Minutes:</h3>\n{$content}\n"; }
+				$doc_parts= '';
+				if ( !empty( $notes )) {
+					$doc_parts .= "<h2>Special Notes:</h2>\n$notes\n";
+				}
+				if ( !empty( $agenda )) {
+					$doc_parts .= "<h2>Agenda:</h2>\n$agenda\n";
+				}
+				if ( !empty( $content )) {
+					$doc_parts .= "<h2>Content:</h2>\n{$content}\n";
+				}
 
-				$output .= "</div>\n</div>\n\n";
+				$output .= <<<EOHTML
+				<div class="minutes">
+					<h1 class="minutes_doc">{$cmty_name} Committee Minutes</h1>
+					<div class="meta">{$date_parts['year']} {$date_parts['month']}
+						{$date_parts['day']}</div>
+						<div class="info">{$admin_info}</div>
+					</div>
+					{$doc_parts}
+				</div>
+EOHTML;
 				break;
 		}
 

@@ -1,11 +1,14 @@
 <div class="menu">
 <?php
+	$public = is_authenticated() ? '' : 'Public ';
+
+	$dest = 'href="?id=agreement"';
 	if (isset($id) && ($id == 'agreement') && (!isset($num))) {
-		echo '<div class="current_link">All Agreements</div>'."\n";
+		$dest = 'class="current_link"';
 	}
-	else {
-		echo '<a href="?id=agreement">All Agreements</a>'."\n";
-	}
+	echo <<<EOHTML
+<a {$dest}>All {$public}Agreements</a>
+EOHTML;
 
 	if (is_authz_for_minutes()) {
 		if (isset($id) && ($id == 'minutes') && (!isset($num))) {

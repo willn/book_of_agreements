@@ -8,9 +8,11 @@ require_once __DIR__ . '/lib_boa.php';
  * Take input, perform a search, and output the results
  */
 class Search {
+	const DEFAULT_LIMIT = 50;
+
 	protected $include_expired = FALSE;
 	protected $terms = '';
-	protected $cmty_num = NULL;
+	protected $cmty_num = 0;
 	protected $Agr_Clauses = [];
 	protected $Mins_Clauses = [];
 	protected $types_allowed = ['agreements', 'minutes', 'all'];
@@ -30,15 +32,23 @@ class Search {
 		}
 	}
 
+	public function setStartDate($year, $month) {
+		$this->start_date = new StartDate($year, $month);
+	}
+
+	public function setEndDate($year, $month) {
+		$this->end_date = new EndDate($year, $month);
+	}
+
 	public function parseGetVars() {
 		$this->cmty_num = intval($this->getParam('cmty'));
 		$this->setDocType($this->getParam('show_docs'));
 		$this->setTerms($this->getParam('q'));
 		$this->setIncludeExpired($this->getParam('include_expired'));
 
-		$this->start_date = new StartDate($this->getParam('startyear'),
+		$this->setStartDate($this->getParam('startyear'),
 			$this->getParam('startmonth'));
-		$this->end_date = new EndDate($this->getParam('endyear'),
+		$this->setEndDate($this->getParam('endyear'),
 			$this->getParam('endmonth'));
 
 		$tags = $this->getParam('tags');
@@ -179,7 +189,7 @@ class Search {
 
 	public function createAgrQuery() {
 		$score = '0 AS score';
-		$order = 'ORDER BY date ASC';
+		$order = 'ORDER BY date DESC';
 
 		if (!empty($this->terms)) {
 			$terms = addslashes($this->terms);
@@ -199,6 +209,8 @@ class Search {
 		}
 
 		$where = $this->assembleWhereString($this->buildAgreementWhereClauses());
+
+		$limit = self::DEFAULT_LIMIT;
 
 		return <<<EOSQL
 	SELECT 
@@ -220,7 +232,8 @@ class Search {
 	) tg
 		ON tg.agreement_id = doc.id
 	{$where}
-	{$order};
+	{$order}
+	LIMIT {$limit}
 EOSQL;
 	}
 
@@ -253,7 +266,7 @@ EOSQL;
 	 */
 	public function createMinsQuery() {
 		$score = '0 AS score';
-		$order = 'ORDER BY date ASC';
+		$order = 'ORDER BY date DESC';
 
 		$clauses = $this->getDateClauses();
 		if ($this->cmty_num != 0) {
@@ -296,13 +309,11 @@ EOSQL;
 	}
 
 	public function runSearches() {
-		if (empty($this->terms) && empty($this->tags) &&
-			($this->cmty_num == 0)) {
-			return;
-		}
-
 		$found = [];
+
+		// tags only apply to agreements
 		$skip_minutes = !empty($this->tags);
+		$sql_a = $sql_m = '';
 
 		switch($this->doc_type_chosen) {
 			case 'agreements':
@@ -355,7 +366,7 @@ EOSQL;
 	 * array list the list of tags to render.
 	 */
 	public function renderTagSelector($list) {
-		$tag_options = "<option value=\"\">None</option>\n";
+		$tag_options = "<option value=\"\">Any</option>\n";
 		foreach($list as $id=>$name) {
 			$selected = in_array($name, $this->tags) ? ' selected' : '';
 			$tag_options .= "<option value=\"{$name}\"{$selected}>{$name}</option>\n";

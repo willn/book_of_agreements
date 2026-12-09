@@ -199,12 +199,94 @@ nav .sublink {
 #content h2 {
 	font-size: 15px;
 	margin: 4px 0;
-	padding: 6px;
+	padding: 6px 0;
+}
+
+.agreement .meta, .minutes .meta {
+    font-size: 1.2em;
+	color: #495057;  /* Gray 7 */
+    margin: 8px 0 16px;
+    font-weight: 600;
+}
+.agreement .meta .committee, .minutes .meta .committee {
+	color: #2b8a3e;  /* Green 9 */
 }
 
 .agreement_entry, .minutes_entry {
-	margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 75px 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
 }
+
+.agreement_entry {
+	background-color: #ebfbee;
+    border-left: 3px solid #8ce99a;
+    padding: 8px 10px;
+}
+
+.minutes_entry {
+    background: transparent;
+    border-left: 3px solid transparent;
+    padding: 8px 10px;
+}
+
+/* Date column */
+.entry_date {
+    color: #777;
+    font-size: 14px;
+    text-align: right;
+}
+.entry_date .year {
+    font-size: 20px;
+    font-weight: bold;
+    line-height: 1.1;
+	color: #495057;  /* Gray 7 */
+}
+.entry_date .month_day {
+    margin-top: 3px;
+}
+
+/* Main content */
+.entry_content {
+    min-width: 0;
+}
+
+.entry_title {
+    font-size: 1.3em;
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+.entry_title a {
+    color: #27683c;
+    text-decoration: none;
+}
+
+.item_topic {
+    line-height: 1.5;
+}
+
+/* Tags */
+.tags {
+    margin-top: 7px;
+    font-size: 0.9em;
+    color: #777;
+}
+
+.tags a {
+    display: inline-block;
+    background-color: #e6f4ea;
+    color: #27683c;
+    padding: 2px 7px;
+    border-radius: 3px;
+    text-decoration: none;
+}
+
+.tags a:hover {
+    background-color: #cce8d3;
+}
+
 .minutes_entry a {
 	color: #0b7285;
 }
@@ -233,7 +315,7 @@ h1 {
 	margin: 12px;
 }
 
-#agrmselector, #minselector, #bothselector {
+#minselector {
 	margin-right: 32px;
 }
 
@@ -249,10 +331,6 @@ h2.minutes_doc {
 }
 h2.minutes_doc a {
 	color: #0b7285;
-}
-
-#content h2.agrm a, #content h2.mins a {
-	font-weight: bold;
 }
 
 #print_version_link {

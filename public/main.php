@@ -17,7 +17,7 @@ $num = isset($_GET['num']) ? intval($_GET['num']) : null;
 // get links array info
 require_once( "logic/links/main_lk.php" );
 
-$page_id  = getPageId($_GET);
+$page_id = getPageId($_GET);
 $pvar = "logic/pagevars/{$page_id}_v.php";
 
 if (file_exists($pvar)) {

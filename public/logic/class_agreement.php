@@ -463,23 +463,32 @@ EOHTML;
 	public function renderSearchDisplay()
 	{
 		$date = $this->Date->toString();
+		$date_parts = formatDateParts($date);
 		$cmty_name = $this->cmty->getName();
 		$condition = $this->renderExpiredNotice();
 		$short = $this->renderSearchSummary();
-		$tag_html = $this->renderTags();
+		$tags_html = $this->renderTags();
 		$title = format_html($this->title);
 
 		return <<<EOHTML
-	<div class="agreement_entry">
-		<div class="entry_title"><a href="?id=agreement&amp;num={$this->id}">{$title}</a></div>
-		{$condition}
+<div class="agreement_entry">
+    <div class="entry_date">
+        <div class="year">{$date_parts['year']}</div>
+        <div class="month_day">{$date_parts['month']} {$date_parts['day']}</div>
+    </div>
 
-		<div class="item_topic">
-			<div class="meta">{$date}, {$cmty_name}</div>
-			<div>{$short}</div>
-			{$tag_html}
-		</div>
-	</div>
+    <div class="entry_content">
+        <div class="entry_title">
+            <a href="?id=agreement&amp;num={$this->id}">{$title}</a>
+        </div>
+
+        <div class="item_topic">
+            <div class="meta">{$cmty_name}</div>
+            <div>{$short}</div>
+			{$tags_html}
+        </div>
+    </div>
+</div>
 EOHTML;
 	}
 
@@ -1063,6 +1072,7 @@ EOHTML;
 			$this->displayPreviousVersions();
 
 		$date = $this->Date->toString();
+		$date_parts = formatDateParts($date);
 		$cmty_name = $this->cmty->getName();
 		$content = $this->renderDocumentContent();
 		$related_minutes = $this->getRelatedMinutes();
@@ -1078,7 +1088,10 @@ EOHTML;
 
 		<div class="info">
 			{$related_minutes}
-			<h2>{$cmty_name}&nbsp;{$date}</h2>
+			<div class="meta">
+				{$date_parts['year']} {$date_parts['month']} {$date_parts['day']}
+				&nbsp;&centerdot;&nbsp;{$cmty_name}
+			</div>
 			{$condition}
 			{$content}
 		</div>
@@ -1096,7 +1109,6 @@ EOHTML;
 	</div>
 EOHTML;
 	}
-
 }
 
 ?>

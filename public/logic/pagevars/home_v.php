@@ -1,3 +1,3 @@
 <?php
-	$body = 'logic/listing.php';
+$body = 'logic/search.php';
 ?>

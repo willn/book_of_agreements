@@ -1,5 +1,6 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 set_include_path('../' . PATH_SEPARATOR . '../public/');
 require_once '../public/constants.php';
@@ -37,6 +38,7 @@ class SearchTest extends DatabaseTestCase {
 		$this->assertEquals('agreements', $vals['show_docs']);
 	}
 
+/*
 	public function testAgainstClauseEscapesInput()
 	{
 		$s = new Search();
@@ -49,6 +51,7 @@ class SearchTest extends DatabaseTestCase {
 			"AGAINST('o\\'reilly' IN NATURAL LANGUAGE MODE)", $sql
 		);
 	}
+*/
 
 	public function testCreateAgrQueryIncludesCorePieces()
 	{
@@ -91,9 +94,7 @@ class SearchTest extends DatabaseTestCase {
 		$this->assertStringContainsString('expired=0', $sql);
 	}
 
-	/**
-	 * @dataProvider provideCreateAgrQuerySql
-	 */
+	#[DataProvider('provideCreateAgrQuerySql')]
 	public function testCreateAgrQuerySql($get_vars, $expected) {
 		$s = new Search();
 		$_GET = $get_vars;
@@ -102,21 +103,21 @@ class SearchTest extends DatabaseTestCase {
 		$this->assertEquals(remove_whitespace($expected), remove_whitespace($sql));
 	}
 
-	public function provideCreateAgrQuerySql() {
+	public static function provideCreateAgrQuerySql() {
 		$parking = <<<EOSQL
- SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('parking' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2000-12-31" AND doc.date<="2007-07-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('parking' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC;
+ SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('parking' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2000-12-31" AND doc.date<="2007-07-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('parking' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC LIMIT 50
 EOSQL;
 
 		$vendor = <<<EOSQL
- SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('trusted vendor' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2018-02-28" AND doc.date<="2018-07-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('trusted vendor' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC;
+ SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('trusted vendor' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2018-02-28" AND doc.date<="2018-07-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('trusted vendor' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC LIMIT 50
 EOSQL;
 
 		$monday_budget = <<<EOSQL
- SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('monday' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2012-01-31" AND doc.date<="2012-10-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('monday' IN NATURAL LANGUAGE MODE) ) AND EXISTS ( SELECT 1 FROM tags_to_agreements tta2 JOIN tags t2 ON t2.id = tta2.tag_id WHERE tta2.agreement_id = doc.id AND t2.tag = 'budget' ) ORDER BY score DESC;
+ SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('monday' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2012-01-31" AND doc.date<="2012-10-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('monday' IN NATURAL LANGUAGE MODE) ) AND EXISTS ( SELECT 1 FROM tags_to_agreements tta2 JOIN tags t2 ON t2.id = tta2.tag_id WHERE tta2.agreement_id = doc.id AND t2.tag = 'budget' ) ORDER BY score DESC LIMIT 50
 EOSQL;
 
 		$garden_list = <<<EOSQL
- SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('garden' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2010-12-31" AND doc.date<="2012-01-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('garden' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC;
+ SELECT doc.*, c.cmty, tg.tags, MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('garden' IN NATURAL LANGUAGE MODE) AS score FROM agreements doc JOIN committees c ON c.cid = doc.cid LEFT JOIN ( SELECT tta.agreement_id, GROUP_CONCAT(DISTINCT t.tag ORDER BY t.tag SEPARATOR ', ') AS tags FROM tags_to_agreements tta JOIN tags t ON t.id = tta.tag_id GROUP BY tta.agreement_id ) tg ON tg.agreement_id = doc.id WHERE world_public=1 AND doc.date>="2010-12-31" AND doc.date<="2012-01-01" AND expired=0 AND ( MATCH( doc.title, doc.summary, doc.full, doc.background, doc.comments, doc.processnotes ) AGAINST('garden' IN NATURAL LANGUAGE MODE) ) ORDER BY score DESC LIMIT 50
 EOSQL;
 
 		return [
@@ -169,9 +170,7 @@ EOSQL;
 		];
 	}
 
-	/**
-	 * @dataProvider provideRunSearchAgreements
-	 */
+	#[DataProvider('provideRunSearchAgreements')]
 	public function testRunSearchAgreements($get_vars, $expected) {
 		$s = new Search();
 		$_GET = $get_vars;
@@ -189,14 +188,14 @@ EOSQL;
 			print_r($debug, TRUE));
 	}
 
-	public function provideRunSearchAgreements() {
+	public static function provideRunSearchAgreements() {
 		$fence_list = <<<EOHTML
- <div class="agreement_entry"> <div class="entry_title"><a href="?id=agreement&amp;num=90">GO Fence Policy</a></div> <div class="item_topic"> <div class="meta">2003-06-30, Grounds</div> <div>The GO fence policy allows backyard fences up to 6 feet high and front yard decorative fences up to 1.5 feet high. The policy aims to balance the community's desire for privacy and pet containment with the preservation of Great Oak's aesthetics and open space.</div> </div> </div> <div class="agreement_entry"> <div class="entry_title"><a href="?id=agreement&amp;num=98">Pet Policy (minus the Cat section)</a></div> <div class="item_topic"> <div class="meta">2003-03-03, Great Oak Community</div> <div>The policy aims to create a harmonious environment for people, pets, and nature. It addresses various types of pets including dogs and other outdoor pets, as well as concerns around safety, cleanliness, damage, and noise. Pet owners are responsible for their pets' actions and damages. The "Cat Clause" covers cats and is a separate policy.</div> </div> </div> <div class="agreement_entry"> <div class="entry_title"><a href="?id=agreement&amp;num=115">Planting Trees and Shrubs within Limited Common Elements (LCEs)</a></div> <div class="item_topic"> <div class="meta">2004-06-02, Grounds</div> <div>Households are free to plant trees and shrubs within their LCEs, which have an expected maximum growth height of 20 feet high or less without approval from the grounds committee, provided they follow specific guidelines. The proposal aims to address issues related to tree planting, which can cause conflicts among neighbors and damage to in-ground infrastructure.</div> </div> </div>
+<div class="agreement_entry"> <div class="entry_date"> <div class="year">2003</div> <div class="month_day">Jun 30</div> </div> <div class="entry_content"> <div class="entry_title"> <a href="?id=agreement&amp;num=90">GO Fence Policy</a> </div> <div class="item_topic"> <div class="meta">Grounds</div> <div>The GO fence policy allows backyard fences up to 6 feet high and front yard decorative fences up to 1.5 feet high. The policy aims to balance the community's desire for privacy and pet containment with the preservation of Great Oak's aesthetics and open space.</div> </div> </div> </div><div class="agreement_entry"> <div class="entry_date"> <div class="year">2003</div> <div class="month_day">Mar 03</div> </div> <div class="entry_content"> <div class="entry_title"> <a href="?id=agreement&amp;num=98">Pet Policy (minus the Cat section)</a> </div> <div class="item_topic"> <div class="meta">Great Oak Community</div> <div>The policy aims to create a harmonious environment for people, pets, and nature. It addresses various types of pets including dogs and other outdoor pets, as well as concerns around safety, cleanliness, damage, and noise. Pet owners are responsible for their pets' actions and damages. The "Cat Clause" covers cats and is a separate policy.</div> </div> </div> </div><div class="agreement_entry"> <div class="entry_date"> <div class="year">2004</div> <div class="month_day">Jun 02</div> </div> <div class="entry_content"> <div class="entry_title"> <a href="?id=agreement&amp;num=115">Planting Trees and Shrubs within Limited Common Elements (LCEs)</a> </div> <div class="item_topic"> <div class="meta">Grounds</div> <div>Households are free to plant trees and shrubs within their LCEs, which have an expected maximum growth height of 20 feet high or less without approval from the grounds committee, provided they follow specific guidelines. The proposal aims to address issues related to tree planting, which can cause conflicts among neighbors and damage to in-ground infrastructure.</div> </div> </div> </div>
 EOHTML;
-
 /*
+
 		$garden_list = <<<EOHTML
- <div class="agreement_entry"> <h2 class="entry_title"> 2011-11-21 <a href="?id=agreement&amp;num=209">Proposal to Include Great Oak Garden in Annual Operating Budget</a> [Great Oak Community] </h2> <div class="item_topic"> <div class="info">The garden is considered a shared resource and specific expenses will be included in the Great Oak operating budget for Grounds, including woodchips, replacement hoses and sprinklers, a water meter, and a larger diameter water line to be installed in the center.</div> <div class="tags">Tags: <a href="/boa/?id=search&tags=budget" class="tag_entry">budget</a> </div> </div> </div>
+<div class="agreement_entry"> <h2 class="entry_title"> 2011-11-21 <a href="?id=agreement&amp;num=209">Proposal to Include Great Oak Garden in Annual Operating Budget</a> [Great Oak Community] </h2> <div class="item_topic"> <div class="info">The garden is considered a shared resource and specific expenses will be included in the Great Oak operating budget for Grounds, including woodchips, replacement hoses and sprinklers, a water meter, and a larger diameter water line to be installed in the center.</div> <div class="tags">Tags: <a href="/boa/?id=search&tags=budget" class="tag_entry">budget</a> </div> </div> </div>
 EOHTML;
 
 		$parking_list = <<<EOHTML

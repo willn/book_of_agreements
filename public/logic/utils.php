@@ -23,10 +23,6 @@ function clean_html($str) {
     # Quotes cleanup 
 
     $translation_array = [
-		"„" => ",",
-		"´" => "'",
-		"“" => "\"",
-		"`" => "'",
 
 		'Š' => 'S',
 		'š' => 's',
@@ -94,6 +90,9 @@ function clean_html($str) {
 		'ÿ' => 'y',
 
 		# Quotes
+		"´" => "'",
+		"`" => "'",
+
 		"\u{2018}" => "'",
 		"\u{2019}" => "'",
 
@@ -104,7 +103,7 @@ function clean_html($str) {
 		"\u{201D}" => '"',
 
 		# " "
-		"\u{201E}" => '"',
+		# "\u{201E}" => '"',
 		"\u{201F}" => '"',
 		"\u{2039}" => "<",
 		"\u{203A}" => ">",
@@ -424,6 +423,7 @@ EOHTML;
 		$form_dest = "?id={$vars['page_id']}&num={$vars['num']}";
 	}
 
+	header('Location: /boa/?id=login');
 	// @phpstan-ignore include.fileNotFound
 	include LOGIN_HTML_FILE;
 	exit;
@@ -470,10 +470,21 @@ function getWordParam($params, $name, $default = '')
  * Get the Page ID
  */
 function getPageId($params) {
-    $id = getWordParam($params, 'id');
+    $id = getWordParam($params, 'id', 'home');
+
     if (!is_authenticated() && ($id !== 'login') && ($id !== 'logout')) {
         return empty($id) ? 'agreement' : $id;
     }
     return $id;
+}
+
+function formatDateParts($date) {
+    $dt = new DateTimeImmutable($date);
+
+    return [
+        'year' => $dt->format('Y'),
+        'month' => $dt->format('M'),
+        'day' => $dt->format('d')
+    ];
 }
 

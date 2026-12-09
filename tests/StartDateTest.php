@@ -1,21 +1,20 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once '../public/constants.php';
 require_once '../public/config.php';
 require_once '../public/logic/class_mydate.php';
 
 class StartDateTest extends TestCase {
-	/**
-	 * @dataProvider provideGetStartConstruct
-	 */
+	#[DataProvider('provideGetStartConstruct')]
 	public function testGetStartConstruct($year, $month, $day, $expected) {
 		$date = new StartDate($year, $month, $day);
 		$result = $date->toString();
 		$this->assertEquals($expected, $result);
 	}
 
-	public function provideGetStartConstruct() {
+	public static function provideGetStartConstruct() {
 		$default = '2001-01-01';
 		return [
 			[2026, 3, 29, '2026-03-29'],
@@ -25,9 +24,7 @@ class StartDateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider provideGetStartOfMonth
-	 */
+	#[DataProvider('provideGetStartOfMonth')]
 	public function testGetStartOfOMonth($date_string, $expected) {
 		$date = new StartDate();
 		$date->setDate($date_string);
@@ -35,7 +32,7 @@ class StartDateTest extends TestCase {
 		$this->assertEquals($result, $expected);
 	}
 
-	public function provideGetStartOfMonth() {
+	public static function provideGetStartOfMonth() {
 		return [
 			['2018-01-01', '2017-12-31'],
 			['2018-01-30', '2017-12-31'],

@@ -1,14 +1,14 @@
 <?php
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once '../public/constants.php';
 require_once '../public/config.php';
 require_once '../public/logic/class_mydate.php';
 
 class EndDateTest extends TestCase {
-	/**
-	 * @dataProvider provideGetEndOfMonth
-	 */
+
+	#[DataProvider('provideGetEndOfMonth')]
 	public function testGetEndOfOMonth($date_string, $expected) {
 		$date = new EndDate();
 		$date->setDate($date_string);
@@ -16,7 +16,7 @@ class EndDateTest extends TestCase {
 		$this->assertEquals($result, $expected);
 	}
 
-	public function provideGetEndOfMonth() {
+	public static function provideGetEndOfMonth() {
 		$now = date('Y-m-d');
 		return [
 			['2017-12-31', '2018-01-01'],

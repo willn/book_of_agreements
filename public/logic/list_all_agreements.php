@@ -16,12 +16,12 @@
     $title = 'All Agreements';
 	$Cmty = new Committee( );
 
-
 	$pub = '';
 	$h1_class = 'agreement_doc';
 	$note = '';
 	if (!is_authenticated()) {
 		$pub = 'Public ';
+		$title = 'All Public Agreements';
 		$h1_class = 'public';
 
 		$note = <<<EOHTML
