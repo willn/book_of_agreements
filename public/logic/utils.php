@@ -407,8 +407,11 @@ function attempt_login() {
  * Display the login form.
  */
 function display_login_form() {
-	$form_dest = '?id=login';
+	if ($_GET['id'] != 'login') {
+		header('Location: /boa/?id=login');
+	}
 
+	$form_dest = '?id=login';
 	$vars = get_query_string_vars();
 	$passalong = '';
 	if (isset($vars['page_id']) && $vars['page_id'] && $vars['num']) {
@@ -423,7 +426,6 @@ EOHTML;
 		$form_dest = "?id={$vars['page_id']}&num={$vars['num']}";
 	}
 
-	header('Location: /boa/?id=login');
 	// @phpstan-ignore include.fileNotFound
 	include LOGIN_HTML_FILE;
 	exit;

@@ -449,7 +449,7 @@ EOHTML;
 			$short = '<p class="short">' . $this->found . "</p>\n";
 
 			if (!$this->found_summary) {
-				$short .= "<br/>SUMMARY: $summary\n";
+				$short .= "<p>SUMMARY: $summary</p>\n";
 			}
 
 			return $short;
@@ -597,10 +597,15 @@ EOHTML;
 						<button class="hide toggle secondary">▾ hide {$num_diffs} previous versions</button>
 					</div>
 					<div class="info">
-						<p>This list shows the obsolete versions of this
+						<p>
+						This list shows the obsolete versions of this
 						agreement, which we keep for historical purposes.
-						<br>The date on the right is the date the old version was
-						superceded by a new agreement.</p>
+						</p>
+
+						<p>
+						The date on the right is the date the old version was
+						superceded by a new agreement.
+						</p>
 
 						<table>
 							<tr>
@@ -1031,9 +1036,8 @@ EOHTML;
 					{$prev_agreement['title']}</a>":</h3>
 			{$prev}
 			
-			<p>Updated: {$prev_agreement['updated_date']}
-			<br>Comment: {$prev_agreement['diff_comment']}
-			</p>
+			<p>Updated: {$prev_agreement['updated_date']}</p>
+			<p>Comment: {$prev_agreement['diff_comment']}</p>
 EOHTML;
 	}
 

@@ -15,7 +15,6 @@ class Minutes extends BOADoc {
 	public $Date;
 	public $search_points = 0;
 	public $found = '';
-	public $found_agenda = false;
 
 	/**
 	 * Create a new Minutes document
@@ -93,18 +92,14 @@ class Minutes extends BOADoc {
 		$admin_info = $this->displayAdminActions( );
 		$short = '';
 
-		$notes = format_html( $this->notes );
-		$agenda = format_html( $this->agenda );
-		$content = format_html( $this->content, FALSE);
+		$notes = format_html($this->notes, TRUE);
+		$agenda = format_html($this->agenda, TRUE);
+		$content = format_html($this->content, TRUE);
 
 		$output = '';
 		switch( $type )
 		{
 			case 'form':
-				$notes = format_html($this->notes, TRUE);
-				$agenda = format_html($this->agenda, TRUE);
-				$content = format_html($this->content, TRUE);
-
 				$output .= <<<EOHTML
 				<h2>Special Notes:</h2>
 				<input type="text" name="notes" value="{$notes}" size="50">
@@ -130,16 +125,17 @@ EOHTML;
 			case 'search':
 				if ( !empty( $this->found )) {
 					$short = '<p class="short">FOUND:' . $this->found . "</p>\n";
-					if (!$this->found_agenda) {
-						$short .= "<br/>AGENDA: $agenda\n";
-					}
 				}
 				// fall through to next step
 
 			case 'summary':
-				if ( empty( $short )) { $short = $agenda . $notes; }
-				if ( empty( $short ))
-				{ $short = substr( $content, 0, SUB_SUMMARY_LENGTH ) . '...'; }
+				if ( empty( $short )) {
+					$short = $agenda . $notes;
+				}
+				if ( empty( $short )) {
+					$truncated = substr($this->content, 0, SUB_SUMMARY_LENGTH) . '...';
+					$short .= format_html($truncated);
+				}
 
 				$date_string = $this->Date->toString();
 				$date_parts = formatDateParts($date_string);
@@ -173,12 +169,15 @@ EOHTML;
 
 				$doc_parts= '';
 				if ( !empty( $notes )) {
-					$doc_parts .= "<h2>Special Notes:</h2>\n$notes\n";
+					$notes = nl2br($notes);
+					$doc_parts .= "<h2>Special Notes:</h2>\n${notes}\n";
 				}
 				if ( !empty( $agenda )) {
-					$doc_parts .= "<h2>Agenda:</h2>\n$agenda\n";
+					$agenda = nl2br($agenda);
+					$doc_parts .= "<h2>Agenda:</h2>\n{$agenda}\n";
 				}
 				if ( !empty( $content )) {
+					$content = nl2br($content);
 					$doc_parts .= "<h2>Content:</h2>\n{$content}\n";
 				}
 
