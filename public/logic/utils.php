@@ -262,7 +262,7 @@ function render_tags($tags_list) {
 	$inner = '';
 	foreach($tags_list as $entry) {
 		$inner .= <<<EOHTML
-<a href="/?id=search&tags={$entry}">{$entry}</a> 
+<a href="?id=search&tags={$entry}">{$entry}</a> 
 EOHTML;
 	}
 	return <<<EOHTML

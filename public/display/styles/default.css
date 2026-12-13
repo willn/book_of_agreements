@@ -108,9 +108,11 @@ nav .menu div {
 	line-height: 9pt;
 }
 nav .menu h2 {
+	border-bottom: 1px solid #aaa;
+	font-size: 18px;
+	margin-bottom: 2px;
 	margin: 0;
 	padding: 4px 6px;
-	font-size: 18px;
 }
 nav .menu a, nav .menu .current_link {
 	color: #ebfbee;
@@ -214,7 +216,7 @@ nav .sublink {
 
 .agreement_entry, .minutes_entry {
     display: grid;
-    grid-template-columns: 75px 1fr;
+    grid-template-columns: 50px 1fr;
     gap: 16px;
     margin-bottom: 24px;
 }
@@ -238,7 +240,7 @@ nav .sublink {
     text-align: right;
 }
 .entry_date .year {
-    font-size: 20px;
+    font-size: 18px;
     font-weight: bold;
     line-height: 1.1;
 	color: #495057;  /* Gray 7 */
@@ -253,11 +255,10 @@ nav .sublink {
 }
 
 .entry_title {
-    font-size: 1.3em;
-    font-weight: bold;
-    margin-bottom: 5px;
+	font-size: 18px;
+	font-weight: bold;
+    margin-bottom: 4px;
 }
-
 .entry_title a {
     color: #27683c;
     text-decoration: none;
@@ -293,10 +294,6 @@ nav .sublink {
 .minutes_entry a:hover {
 	background-color: #c5f6fa;
 }
-.entry_title {
-	font-size: 18px;
-	font-weight: bold;
-}
 .item_topic {
 	padding: 6px 0;
 }
@@ -307,8 +304,8 @@ nav .sublink {
 
 h1 {
 	margin: 0;
-	font-size: 30px;
-	line-height: 48px;
+	font-size: 24px;
+	line-height: 36px;
 }
 
 #selectors {

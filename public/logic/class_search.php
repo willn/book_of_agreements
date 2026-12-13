@@ -446,7 +446,7 @@ EOHTML;
 			echo <<<EOHTML
 				{$form}
 					<div>
-						<span><input type="search" name="q" value="{$this->terms}" size="50"/></span>
+						<span><input type="search" name="q" value="{$this->terms}" size="50" placeholder="Search"></span>
 						{$search_terms_display}
 						{$results}
 					</div>
