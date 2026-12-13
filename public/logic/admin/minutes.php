@@ -4,10 +4,8 @@ require_once __DIR__ . '/../class_minute.php';
 require_once __DIR__ . '/../class_mydate.php';
 
 $update_string = '';
-$update = false;
+$update = FALSE;
 $TempDate = '';
-
-$mysql_api = get_mysql_api();
 
 # receiving a post of editing minutes, new or old
 if (!is_authenticated() || $_SESSION['boa_username'] != 'admin') {
@@ -21,16 +19,15 @@ if (isset($_POST['admin_post'])) {
 		intval($_POST['month']),
 		intval($_POST['day']));
 
-	$mysql_link = $mysql_api->getLink();
 	$Mins = new Minutes( 
-		intval( $_POST['num'] ),
-		mysqli_real_escape_string($mysql_link, $_POST['notes']), 
-		mysqli_real_escape_string($mysql_link, $_POST['agenda']),
-		mysqli_real_escape_string($mysql_link, $_POST['content']),
-		intval( $_POST['cid'] ),
+		intval($_POST['num']),
+		$_POST['notes'], 
+		$_POST['agenda'],
+		$_POST['content'],
+		intval($_POST['cid']),
 		$temp_date
 	);
-	$update = true;
+	$update = TRUE;
 }
 elseif (isset($num) && ($num > 0)) {
 	# edit minutes, document number

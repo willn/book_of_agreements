@@ -18,11 +18,11 @@ EOHTML;
 	exit;
 }
 
-if ( !isset( $_GET['num'] )) {
+$num = intval( $_GET['num'] );
+if ($num == 0) {
 	require __DIR__ . '/all_minutes_v.php';
 }
 else {
-	$num = intval( $_GET['num'] );
 	$Mins = new Minutes($num);
 	$Cmty = new Committee($Mins->cid);
 	$title = 'Minutes: ' . $Cmty->getName() . ' ' . 

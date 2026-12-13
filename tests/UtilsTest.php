@@ -6,13 +6,13 @@ require_once '../public/logic/utils.php';
 require_once 'setup.php';
 
 class UtilsTest extends DatabaseTestCase {
-	#[DataProvider('get_clean_html')]
-	public function test_clean_html($input, $expected) {
-		$result = clean_html($input);
+	#[DataProvider('get_convert_to_ascii')]
+	public function test_convert_to_ascii($input, $expected) {
+		$result = convert_to_ascii($input);
 		$this->assertEquals($expected, $result);
 	}
 
-	public static function get_clean_html() {
+	public static function get_convert_to_ascii() {
 		return [
 			['x', 'x'],
 			['`', "'"],
@@ -85,9 +85,24 @@ class UtilsTest extends DatabaseTestCase {
 			['←', '<-'], // U+2190
 
 			// Fractions
-			['¼', ' 1/4'], // U+00BC
-			['½', ' 1/2'], // U+00BD
-			['¾', ' 3/4'], // U+00BE
+			['¼', '1/4'], // U+00BC
+			['½', '1/2'], // U+00BD
+			['¾', '3/4'], // U+00BE
+
+			// More tests
+			['Crème brûlée', 'Creme brulee'], // Accents
+			['Straße', 'Strasse'], // European
+			['Æther', 'AEther'], // Ligatures
+			['“Hello”', '"Hello"'], // Quotes
+			['2010–2020', '2010-2020'], // Dashes
+			['Wait…', 'Wait...'], // Ellipsis
+			['Product™', 'Product(TM)'], // Trademark
+			['½ cup', '1/2 cup'], // Fractions
+			['A → B', 'A -> B'], // Arrows
+			['Hello​World', 'HelloWorld'], // Invisible
+			['Hello 😀', 'Hello '], // Emoji
+			['The “quick” brown fox — ½ mile…', 'The "quick" brown fox -- 1/2 mile...'],
+
 		];
 	}
 

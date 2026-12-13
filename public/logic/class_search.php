@@ -404,8 +404,6 @@ EOHTML;
 	 * Render this to HTML
 	 */
 	public function toString() {
-		echo "<h1>Search and Filter</h1>\n";
-
 		$com_options = $this->getCommitteeOptions();
 		$committee_selector = <<<EOHTML
 	<span>Committee:&nbsp;<select name="cmty">{$com_options}</select></span>
@@ -435,6 +433,8 @@ EOHTML;
 EOHTML;
 		}
 		else {
+			echo "<h1>Search and Filter</h1>\n";
+
 			$search_terms_display = !empty($this->terms) ? 
 				'<span>query: [<b>' . $this->terms . '</b>]</span>' : '';
 			$start_select = $this->start_date->selectDate();

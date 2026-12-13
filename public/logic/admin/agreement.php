@@ -3,11 +3,9 @@ require_once __DIR__ . '/../utils.php';
 require_once __DIR__ . '/../class_agreement.php';
 
 $update_string = '';
-$update = false;
+$update = FALSE;
 $TempDate = '';
 $expired = 0;
-
-$mysql_api = get_mysql_api();
 
 # receiving a post of editing agreement, new or old
 $Agrms = new Agreement();
@@ -21,25 +19,24 @@ if (isset($_POST['admin_post'])) {
 		$expired = 1;
 	}
 
-	$pub = false;
+	$pub = FALSE;
 	if ( isset($_POST['world_public']) && $_POST['world_public'] == 'on') {
-		$pub = true;
+		$pub = TRUE;
 	}
 
-	$mysql_link = $mysql_api->getLink();
 	$Agrms->setContent(
-		mysqli_real_escape_string($mysql_link, $_POST['title']), 
-		mysqli_real_escape_string($mysql_link, $_POST['summary']), 
-		mysqli_real_escape_string($mysql_link, $_POST['full']), 
-		mysqli_real_escape_string($mysql_link, $_POST['background']), 
-		mysqli_real_escape_string($mysql_link, $_POST['comments']), 
-		mysqli_real_escape_string($mysql_link, $_POST['processnotes']), 
-		intval( $_POST['cid'] ),
+		$_POST['title'],
+		$_POST['summary'], 
+		$_POST['full'], 
+		$_POST['background'], 
+		$_POST['comments'], 
+		$_POST['processnotes'], 
+		intval($_POST['cid']),
 		$temp_date, 
 		$expired,
 		$pub
 	);
-	$update = true;
+	$update = TRUE;
 }
 
 if ( isset( $_POST['save'] )) {

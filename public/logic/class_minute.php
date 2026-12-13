@@ -8,13 +8,15 @@ require_once 'lib_boa.php';
 class Minutes extends BOADoc {
 	public $doc_type = 'minutes';
 	public $id = 0;
-	public $notes = null;
-	public $agenda = null;
-	public $content = null;
+	public $notes = '';
+	public $agenda = '';
+	public $content = '';
 	public $cid = 0;
 	public $Date;
 	public $search_points = 0;
 	public $found = '';
+
+	public $mysql_link;
 
 	/**
 	 * Create a new Minutes document
@@ -31,14 +33,14 @@ class Minutes extends BOADoc {
 
 		parent::__construct();
 
-		$this->id = $m_id;
-		$this->notes = clean_html($notes);
-		$this->agenda = clean_html($agenda);
-		$this->content = clean_html($content);
-		$this->cid = $cid;
-		$this->cmty->setId($cid);
+		$this->id = intval($m_id);
+		$this->notes = convert_to_ascii($notes);
+		$this->agenda = convert_to_ascii($agenda);
+		$this->content = convert_to_ascii($content);
+		$this->cid = intval($cid);
+		$this->cmty->setId(intval($cid));
 
-		$this->Date = new MyDate( );
+		$this->Date = new MyDate();
 		if (!empty($date)) {
 			$this->Date->setDate($date);
 		}
@@ -46,6 +48,9 @@ class Minutes extends BOADoc {
 		if (!empty($m_id) && empty($content) && empty($cid) && empty($date)) {
 			$this->loadById($m_id);
 		}
+
+		$mysql_api = get_mysql_api();
+		$this->mysql_link = $mysql_api->getLink();
 	}
 
 	/**
@@ -76,8 +81,14 @@ class Minutes extends BOADoc {
 		}
 		$entryDate->setDate( $Min[0]['date'] );
 
-		$this->__construct( $Min[0]['m_id'], $Min[0]['notes'], 
-			$Min[0]['agenda'], $Min[0]['content'], $Min[0]['cid'], $Min[0]['date']);
+		$this->__construct(
+			intval($Min[0]['m_id']),
+			strval($Min[0]['notes']), 
+			strval($Min[0]['agenda']),
+			strval($Min[0]['content']),
+			intval($Min[0]['cid']), 
+			$Min[0]['date']
+		);
 	}
 
 	public function renderSearchDisplay() {
@@ -129,10 +140,10 @@ EOHTML;
 				// fall through to next step
 
 			case 'summary':
-				if ( empty( $short )) {
-					$short = $agenda . $notes;
+				if ($short === '') {
+					$short = $notes . ' ' . $agenda;
 				}
-				if ( empty( $short )) {
+				if ($short === '') {
 					$truncated = substr($this->content, 0, SUB_SUMMARY_LENGTH) . '...';
 					$short .= format_html($truncated);
 				}
@@ -241,12 +252,13 @@ EOHTML;
 		$this->init_mysql_api();
 		# if an update then keep the id
 		if (( $update ) && ( is_int( $this->id ))) {
-			$Info = array( 'notes="' . $this->notes . '"',
-				'agenda="' . $this->agenda . '"',
-				'content="' . $this->content . '"',
+			$Info = [
+				'notes="' . mysqli_real_escape_string($this->mysql_link, $this->notes) . '"',
+				'agenda="' . mysqli_real_escape_string($this->mysql_link, $this->agenda) . '"',
+				'content="' . mysqli_real_escape_string($this->mysql_link, $this->content) . '"',
 				'cid="' . intval( $this->cid ) . '"',
 				'date="' . $this->Date->toString( ) . '"'
-			);
+			];
 
 			$new_vals = implode(' , ', $Info);
 			$sql = "UPDATE minutes SET {$new_vals} WHERE m_id={$this->id}";
@@ -256,9 +268,9 @@ EOHTML;
 		else {
 			$Info = [
 				'NULL',
-				"'{$this->notes}'",
-				"'{$this->agenda}'",
-				"'{$this->content}'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->notes) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->agenda) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->content). "'",
 				"'" . intval($this->cid) ."'", 
 				"'" . $this->Date->toString() . "'"
 			];
@@ -311,13 +323,11 @@ EOHTML;
 			$date_string = $this->Date->toString( );
 			$cmty_name = $this->cmty->getName();
 			echo <<<EOHTML
-			<div class="minutes_entry">
-				<h2>Are you sure you want to delete these minutes?</h2>
-				<h1 class="minutes_doc">{$cmty_name}: {$date_string}</h1>
-			</div>
+			<h1>Are you sure you want to delete these minutes?</h1>
+			<p class="minutes_doc">{$cmty_name}: {$date_string}</p>
 			<div class="admin_actions">
-				<a href="?id=admin&amp;doctype=minutes&amp;delete={$this->id}&confirm_del=1">
-						confirm delete</a>
+				<a href="?id=admin&amp;doctype=minutes&amp;delete={$this->id}&confirm_del=1"
+					class="button_link">confirm delete</a>
 			</div>
 EOHTML;
 			return TRUE;

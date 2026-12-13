@@ -131,7 +131,7 @@ class AgreementTest extends DatabaseTestCase
 			# missing one key at a time
 			['', 'full', 'diff comments', 124, ['title']],
 			['title', '', 'diff comments', 125, ['full']],
-			['title', 'full', '', 126, ['diff_comments']],
+			['title', 'full', '', 126, ['Empty diff comments']],
 
 			# invalid words in title
 			['another agreement', 'full', 'diff comments', 127, ['title']],
@@ -143,7 +143,7 @@ class AgreementTest extends DatabaseTestCase
 			['', '', '', 0, ['title', 'full']],
 
 			# missing all when editing an existing agreement
-			['', '', '', 1, ['title', 'full', 'diff_comments']],
+			['', '', '', 1, ['title', 'full', 'Empty diff comments']],
 		];
 	}
 

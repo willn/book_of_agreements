@@ -27,8 +27,9 @@ class Agreement extends BOADoc
 
 	public $diff_comments;
 	public $previous_versions;
-
 	public $diff_context = 5;
+
+	public $mysql_link;
 
 	// agreement id, version
 	public $filename_format = '/tmp/book_of_agreements_%s_%s';
@@ -46,6 +47,10 @@ class Agreement extends BOADoc
 	public function __construct() {
 		parent::__construct();
 		$this->Date = new MyDate();
+
+		$mysql_api = get_mysql_api();
+		$this->mysql_link = $mysql_api->getLink();
+
 		$this->processRequest();
 	}
 
@@ -62,10 +67,10 @@ class Agreement extends BOADoc
 			}
 		}
 
-		if (isset($_REQUEST['diff_comments'])) {
+		if (isset($_POST['diff_comments'])) {
 			$this->init_mysql_api();
-			$this->diff_comments = mysqli_real_escape_string(
-				$this->mysql_api->getLink(), $_REQUEST['diff_comments']);
+			$this->diff_comments = mysqli_real_escape_string($this->mysql_link,
+				$_POST['diff_comments']);
 		}
 	}
 
@@ -76,12 +81,13 @@ class Agreement extends BOADoc
 		$background='', $comments='', $processnotes='',
 		$committee_id='', $date_obj='', $expired='', $is_public=false ) {
 
-		$this->title = $title;
-		$this->summary = $summary;
-		$this->full = $this->normalizeNewlines($full);
-		$this->background = $background;
-		$this->comments = $comments;
-		$this->processnotes = $processnotes;
+		$this->title = convert_to_ascii($title);
+		$this->summary = convert_to_ascii($summary);
+		$this->full = convert_to_ascii($this->normalizeNewlines($full));
+		$this->background = convert_to_ascii($background);
+		$this->comments = convert_to_ascii($comments);
+		$this->processnotes = convert_to_ascii($processnotes);
+
 		$this->cid = $committee_id;
 		$this->expired = $expired;
 		$this->world_public = (bool)$is_public;
@@ -204,7 +210,7 @@ EOSQL;
 
 		// if editing and no comments
 		if ($id && empty(trim($diff_comments))) {
-			$errs[] = 'diff_comments';
+			$errs[] = 'Empty diff comments';
 		}
 
 		return $errs;
@@ -648,7 +654,7 @@ EOHTML;
 	 *     existing document. Otherwise, create a new one.
 	 * @return boolean. If true, then the save was successful.
 	 */
-	public function save($update=false) {
+	public function save($update=FALSE) {
 		if (!is_authenticated() || $_SESSION['boa_username'] != 'admin') {
 			return FALSE;
 		}
@@ -659,8 +665,9 @@ EOHTML;
 			$this->id = '';
 		}
 
-		# check for required items
 		$errs = $this->validateInput();
+
+		# punt if lacking required items
 		if (!empty($errs)) {
 			$err_keys = implode(', ', $errs);
 			echo <<<EOHTML
@@ -675,17 +682,19 @@ EOHTML;
 		$type = '';
 		$content = NULL;
 		if (( $update ) && ( is_numeric( $this->id ))) {
+			#!#
+			// this is updating an existing document
 			$this->updateRevision();
 			$type = 'updated';
 
 			$Info = array(
-				'title="' . clean_html( $this->title ) . '"',
-				'summary="' . clean_html( $this->summary ) . '"',
-				'full="' . clean_html( $this->full ) . '"',
-				'background="' . clean_html( $this->background ) . '"',
-				'comments="' . clean_html( $this->comments ) . '"',
-				'processnotes="' . clean_html( $this->processnotes ) . '"',
-				'cid="' . intval( $this->cid ) . '"',
+				'title="' . mysqli_real_escape_string($this->mysql_link, $this->title) . '"',
+				'summary="' . mysqli_real_escape_string($this->mysql_link, $this->summary) . '"',
+				'full="' . mysqli_real_escape_string($this->mysql_link, $this->full) . '"',
+				'background="' . mysqli_real_escape_string($this->mysql_link, $this->background) . '"',
+				'comments="' . mysqli_real_escape_string($this->mysql_link, $this->comments) . '"',
+				'processnotes="' . mysqli_real_escape_string($this->mysql_link, $this->processnotes) . '"',
+				'cid="' . intval($this->cid) . '"',
 				'date="' . $this->Date->toString( ) . '"',
 				'expired="' . intval( $this->expired ) . '"',
 				'world_public=' . (( $this->world_public ) ? 1 : 0 )
@@ -708,12 +717,12 @@ EOSQL;
 			// this is a new document
 			$Info = [
 				'NULL', // id
-				"'" . clean_html($this->title) . "'",
-				"'" . clean_html($this->summary) . "'",
-				"'" . clean_html($this->full) . "'",
-				"'" . clean_html($this->background) . "'",
-				"'" . clean_html($this->comments) . "'",
-				"'" . clean_html($this->processnotes) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->title) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->summary) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->full) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->background) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->comments) . "'",
+				"'" . mysqli_real_escape_string($this->mysql_link, $this->processnotes) . "'",
 				"'" . intval( $this->cid ) . "'",
 				"'" . $this->Date->toString( ) . "'",
 				"'" . intval( $this->expired ) . "'",

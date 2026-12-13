@@ -70,7 +70,7 @@ class MinutesTest extends TestCase
     {
         $minutes = new Minutes();
 
-        $this->assertEquals('', $minutes->id, 'zero ID');
+        $this->assertEquals(0, $minutes->id, 'zero ID');
         $this->assertEquals('', $minutes->notes,
 			print_r(['notes' => $minutes->notes], TRUE));
         $this->assertEquals('', $minutes->agenda, 'agenda');
