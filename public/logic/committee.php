@@ -59,22 +59,24 @@ EOHTML;
 	 * Get the name of the current committee
 	 */
 	function getName() {
+		$Cmtys = getCommitteesList();
+
 		if ($this->cid == 0) {
-			return '';
+			return $Cmtys[$this->cid];
 		}
 
-		$Cmtys = getCommitteesList();
+		$suffix = ' Committee';
 		$SubCmtys = getSubCommitteesList();
 		$name = '';
 
 		$id = $this->cid;
 		if ( isset( $Cmtys[$id] )) {
-			return $Cmtys[$id];
+			return $Cmtys[$id] . $suffix;
 		}
 
 		foreach( $SubCmtys as $major => $Sub ) {
 			if ( isset( $Sub[$id] )) {
-				return $Cmtys[$major] . ': ' .$Sub[$id];
+				return $Cmtys[$major] . ': ' .$Sub[$id] . $suffix;
 			}
 		}
 

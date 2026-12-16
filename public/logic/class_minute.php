@@ -160,7 +160,7 @@ EOHTML;
 
     <div class="entry_content">
         <div class="entry_title">
-            <a href="?id=minutes&amp;num={$this->id}">{$cmty} Committee Minutes</a>
+            <a href="?id=minutes&amp;num={$this->id}">{$cmty} Minutes</a>
         </div>
 
         <div class="item_topic">
@@ -194,7 +194,7 @@ EOHTML;
 
 				$output .= <<<EOHTML
 				<div class="minutes">
-					<h1 class="minutes_doc">{$cmty_name} Committee Minutes</h1>
+					<h1 class="minutes_doc">{$cmty_name} Minutes</h1>
 					<div class="meta">{$date_parts['year']} {$date_parts['month']}
 						{$date_parts['day']}</div>
 						<div class="info">{$admin_info}</div>

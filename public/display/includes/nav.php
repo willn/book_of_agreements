@@ -25,6 +25,7 @@ EOHTML;
 <div class="menu">
 	<h2>Committees</h2>
 <?php
+	$Cmtys = getCommitteesList();
 	if (!isset($Cmtys)) {
 		error_log(__FILE__ . " Cmtys is not set");	
 		exit;
@@ -45,6 +46,7 @@ EOHTML;
 		}
 
 		# create the sub-nav items
+		$SubCmtys = getSubCommitteesList();
 		if ( isset( $SubCmtys[$link] ))
 		{
 			foreach ( $SubCmtys[$link] as $sublink=>$subname )

@@ -178,6 +178,12 @@ function get_months() {
 	];
 }
 
+
+/*
+ * Get the list of committee names.
+ * @return associative array where keys are the IDs and values are the
+ *     committee names.
+ */
 function getCommitteesList() {
 	$mysql_api = get_mysql_api();
 
@@ -194,6 +200,11 @@ EOSQL;
 	return $Cmtys;
 }
 
+/*
+ * Get the list of sub-committee names.
+ * @return associative array where keys are the IDs and values are the
+ *     committee names.
+ */
 function getSubCommitteesList() {
 	$mysql_api = get_mysql_api();
 
