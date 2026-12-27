@@ -2,7 +2,7 @@
 require_once dirname(__DIR__) . '/class_minute.php';
 
 if (!is_authenticated()) {
-	display_login_form();
+	attempt_login();
 }
 
 if (!is_authenticated() ||

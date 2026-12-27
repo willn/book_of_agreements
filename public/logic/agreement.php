@@ -7,6 +7,7 @@
 EOHTML;
 	}
 
-	$Agrms = new Agreement();
-	echo $Agrms->renderDocumentDisplay();
+	if (isset($Agrms)) {
+		echo $Agrms->renderDocumentDisplay();
+	}
 ?>
