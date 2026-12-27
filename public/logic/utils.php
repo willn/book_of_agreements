@@ -347,12 +347,14 @@ function attempt_login() {
  * Display the login form.
  */
 function display_login_form() {
-	if ($_GET['id'] != 'login') {
+	$vars = get_query_string_vars();
+
+	// go to the login page, unless there is a document to continue to
+	if (($_GET['id'] != 'login') && empty($vars['num'])) {
 		header('Location: /boa/?id=login');
 	}
 
 	$form_dest = '?id=login';
-	$vars = get_query_string_vars();
 	$passalong = '';
 	if (isset($vars['page_id']) && $vars['page_id'] && $vars['num']) {
 		$passalong = <<<EOHTML

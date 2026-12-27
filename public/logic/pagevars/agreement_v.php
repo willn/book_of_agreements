@@ -15,6 +15,8 @@ if (!isset( $_GET['num']) || (intval($_GET['num']) == 0)) {
 else {
 	# display a single agreement
 	$Date = new MyDate(); 
+	# load this before the page is output, since it may display the login form
+	$Agrms = new Agreement();
 	$body = 'logic/agreement.php';
 }
 ?>
