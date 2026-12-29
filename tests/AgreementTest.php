@@ -353,6 +353,32 @@ class AgreementTest extends DatabaseTestCase
 		$this->assertStringContainsString('TAGS', $html);
 	}
 
+	public function testMissingAgreementReplacesEmptyDocument()
+	{
+		$request = $_REQUEST;
+		try {
+			$_REQUEST = ['num' => '9999'];
+			$agreement = new class extends Agreement {
+				public function loadById() {
+					return FALSE;
+				}
+
+				public function getRelatedMinutes() {
+					return '';
+				}
+			};
+		} finally {
+			$_REQUEST = $request;
+		}
+
+		$html = $agreement->renderDocumentDisplay();
+
+		$this->assertStringContainsString('Could not load this agreement', $html);
+		$this->assertStringNotContainsString('class="print_date"', $html);
+		$this->assertStringNotContainsString('class="meta"', $html);
+		$this->assertStringNotContainsString('id="print_document"', $html);
+	}
+
 	public function testDocumentDisplayIncludesPrintLink()
 	{
 		$agreement = new TestAgreement();
