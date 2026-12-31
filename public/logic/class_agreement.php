@@ -31,6 +31,8 @@ class Agreement extends BOADoc
 
 	public $mysql_link;
 
+	private $load_failed = FALSE;
+
 	// agreement id, version
 	public $filename_format = '/tmp/book_of_agreements_%s_%s';
 
@@ -61,9 +63,8 @@ class Agreement extends BOADoc
 		if (isset($_REQUEST['num'])) {
 			$this->id = intval($_REQUEST['num']);
 
-			# if potentially valid id num
-			if ( $this->id > 0) {
-				$this->loadById( );
+			if ($this->id != 0) {
+				$this->load_failed = $this->id < 0 || $this->loadById() === FALSE;
 			}
 		}
 
@@ -1080,6 +1081,13 @@ EOHTML;
 	 */
 	public function renderDocumentDisplay()
 	{
+		if ($this->load_failed) {
+			// The public page already includes a link back to the listing.
+			$link = is_authenticated() ?
+				'<a href="?id=agreement">Back to listing</a>' : '';
+			return '<div class="error">Could not load this agreement.</div>' . $link;
+		}
+
 		$fields = $this->getFormattedFields();
 		$condition = $this->renderExpiredNotice() .
 			$this->displayPreviousVersions();
